@@ -160,7 +160,7 @@ export const mediaSlots: MediaSlot[] = [
     [
       ["founder-swati", "Dr. (Mrs.) Swati Chhajed"],
       ["founder-anshumala", "Mrs. Anshumala Dhagat"],
-      ["founder-samay", "Mr. Samay Srivastava"],
+      ["founder-samay", "Mr. Samay Shrivastava"],
     ] as const
   ).map(([key, name]) => ({
     key,

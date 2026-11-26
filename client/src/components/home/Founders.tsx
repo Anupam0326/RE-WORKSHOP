@@ -18,12 +18,20 @@ import { useSiteMedia } from "@/components/SiteImage";
 import { consultation, founders, type Founder } from "@/data/brand";
 import type { MediaSlotKey } from "@/data/media";
 import { consultCallUrl } from "@/lib/whatsapp";
+import { useCopy } from "@/contexts/CatalogContext";
 
-function Portrait({ person }: { person: Founder }) {
+function getFounderKey(initials: string) {
+  if (initials === "SC") return "founder-swati";
+  if (initials === "AD") return "founder-anshumala";
+  if (initials === "SS") return "founder-samay";
+  return "";
+}
+
+function Portrait({ person, displayName }: { person: Founder; displayName: string }) {
   const { photo, alt } = useSiteMedia(person.photoSlot as MediaSlotKey);
   if (!photo) {
     return (
-      <div className="founder__photo founder__photo--empty" role="img" aria-label={`${person.name}, photo coming soon`}>
+      <div className="founder__photo founder__photo--empty" role="img" aria-label={`${displayName}, photo coming soon`}>
         <span aria-hidden="true">{person.initials}</span>
       </div>
     );
@@ -39,11 +47,48 @@ function Portrait({ person }: { person: Founder }) {
         sizes="(min-width: 860px) 360px, 100vw"
         width={480}
         height={480}
-        alt={alt || person.name}
+        alt={alt || displayName}
         loading="lazy"
         decoding="async"
       />
     </div>
+  );
+}
+
+function FounderCard({ person, compact }: { person: Founder; compact: boolean }) {
+  const key = getFounderKey(person.initials);
+  const name = useCopy(`${key}-name`, person.name);
+  const lead = useCopy(`${key}-lead`, person.lead);
+  const bio = useCopy(`${key}-bio`, person.bio);
+
+  return (
+    <article className="founder" data-reveal>
+      {!compact && <Portrait person={person} displayName={name} />}
+      <div className={!compact && person.consults ? "founder__head founder__head--call" : "founder__head"}>
+        <h3>{name}</h3>
+        <p className="founder__role">{person.role}</p>
+        {!compact && person.consults && (
+          <a href={consultCallUrl} className="round-btn round-btn--lime founder__call" aria-label={consultation.callLabel} title={consultation.callLabel}>
+            <Phone size={18} aria-hidden="true" />
+          </a>
+        )}
+      </div>
+      {!compact && (
+        <div className="founder__creds" role="list" aria-label={`${name}, credentials`}>
+          {person.credentials.map((line) => (
+            <div key={line.join("|")} className="founder__creds-line">
+              {line.map((credential) => (
+                <span key={credential} className="founder__cred" role="listitem">
+                  {credential}
+                </span>
+              ))}
+            </div>
+          ))}
+        </div>
+      )}
+      <p className="founder__lead">{lead}</p>
+      {!compact && <p className="founder__bio">{bio}</p>}
+    </article>
   );
 }
 
@@ -68,33 +113,7 @@ export function Founders({ compact = false }: { compact?: boolean }) {
         </header>
         <div className="founders__grid" style={{ "--founder-rows": rows } as CSSProperties}>
           {founders.people.map((person) => (
-            <article key={person.name} className="founder" data-reveal>
-              {!compact && <Portrait person={person} />}
-              <div className={!compact && person.consults ? "founder__head founder__head--call" : "founder__head"}>
-                <h3>{person.name}</h3>
-                <p className="founder__role">{person.role}</p>
-                {!compact && person.consults && (
-                  <a href={consultCallUrl} className="round-btn round-btn--lime founder__call" aria-label={consultation.callLabel} title={consultation.callLabel}>
-                    <Phone size={18} aria-hidden="true" />
-                  </a>
-                )}
-              </div>
-              {!compact && (
-                <div className="founder__creds" role="list" aria-label={`${person.name}, credentials`}>
-                  {person.credentials.map((line) => (
-                    <div key={line.join("|")} className="founder__creds-line">
-                      {line.map((credential) => (
-                        <span key={credential} className="founder__cred" role="listitem">
-                          {credential}
-                        </span>
-                      ))}
-                    </div>
-                  ))}
-                </div>
-              )}
-              <p className="founder__lead">{person.lead}</p>
-              {!compact && <p className="founder__bio">{person.bio}</p>}
-            </article>
+            <FounderCard key={person.initials} person={person} compact={compact} />
           ))}
         </div>
       </div>

@@ -22,6 +22,7 @@ import { ReMark } from "@/components/BrandMark";
 import { useSiteMedia } from "@/components/SiteImage";
 import { consultation } from "@/data/brand";
 import { consultChatUrl } from "@/lib/whatsapp";
+import { useCopy } from "@/contexts/CatalogContext";
 
 function Avatar() {
   const { photo, alt } = useSiteMedia("consult-portrait");
@@ -40,15 +41,19 @@ function Avatar() {
 }
 
 export function Consultation() {
+  const title = useCopy("consultation-title", consultation.title);
+  const topic = useCopy("consultation-topic", consultation.topic);
+  const story = useCopy("consultation-story", consultation.story);
   const href = consultChatUrl(consultation.message);
+
   return (
     <section id="consult" className="consult" aria-labelledby="consult-title">
       <div className="wrap consult__inner">
         <div className="consult__text" data-reveal>
           <h2 id="consult-title" className="consult__title">
-            {consultation.title} <span className="tone-mute">{consultation.topic}</span>
+            {title} <span className="tone-mute">{topic}</span>
           </h2>
-          <p className="consult__story">{consultation.story}</p>
+          <p className="consult__story">{story}</p>
         </div>
         <div className="consult__act" data-reveal>
           <div className="consult__who">

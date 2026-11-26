@@ -11,13 +11,14 @@ import { rest } from "@/lib/supabase";
 import { readOrigin } from "@/data/grainTrack";
 
 type Status = "fallback" | "cached" | "live" | "error";
-type CatalogData = { categories: Category[]; products: Product[]; media: Record<string, SiteMedia> };
+type CatalogData = { categories: Category[]; products: Product[]; media: Record<string, SiteMedia>; copy: Record<string, string> };
 type CatalogValue = CatalogData & {
   status: Status;
   featured: Product[];
   getProduct: (slug?: string) => Product | undefined;
   getCategory: (slug?: string) => Category | undefined;
   getMedia: (key: string) => SiteMedia | undefined;
+  getCopy: (key: string, fallback?: string) => string;
   refresh: () => Promise<void>;
 };
 
@@ -41,6 +42,7 @@ type ProductRow = {
   product_images: { url: string; url_small: string | null; sort_order: number }[] | null;
 };
 type MediaRow = { key: string; url: string; url_small: string | null; alt: string; caption: string };
+type CopyRow = { key: string; value: string };
 
 /** Site photos are optional: if they can't be loaded the slots simply show their defaults. */
 async function fetchMedia(): Promise<Record<string, SiteMedia>> {
@@ -52,14 +54,25 @@ async function fetchMedia(): Promise<Record<string, SiteMedia>> {
   }
 }
 
+/** Website copy is optional: if empty or unreached the site falls back to brand.ts. */
+async function fetchCopy(): Promise<Record<string, string>> {
+  try {
+    const rows = await rest<CopyRow[]>("site_copy?select=key,value", { anonymous: true });
+    return Object.fromEntries(rows.map((row) => [row.key, row.value]));
+  } catch {
+    return {};
+  }
+}
+
 export async function fetchCatalog(): Promise<CatalogData> {
-  const [categoryRows, productRows, media] = await Promise.all([
+  const [categoryRows, productRows, media, copy] = await Promise.all([
     rest<CategoryRow[]>("categories?select=id,slug,name,short_name,eyebrow,description&order=sort_order.asc,name.asc", { anonymous: true }),
     rest<ProductRow[]>(
       "products?select=id,slug,name,group_label,pack_size,price_inr,availability_note,description,details,featured,origin,category:categories(slug),product_images(url,url_small,sort_order)&is_active=eq.true&order=sort_order.asc,name.asc",
       { anonymous: true },
     ),
     fetchMedia(),
+    fetchCopy(),
   ]);
   const categories: Category[] = categoryRows.map((row) => ({
     id: row.id,
@@ -94,7 +107,7 @@ export async function fetchCatalog(): Promise<CatalogData> {
   // The storefront never shows a shelf without products (e.g. the emptied Millet Noodles & Pasta shelf, kept in the
   // database until it is removed in /admin). The admin loads its own full list, so it still sees and manages it.
   const stocked = categories.filter((category) => products.some((product) => product.categorySlug === category.slug));
-  return { categories: stocked, products, media };
+  return { categories: stocked, products, media, copy };
 }
 
 function readCache(): CatalogData | null {
@@ -102,7 +115,9 @@ function readCache(): CatalogData | null {
     const raw = localStorage.getItem(CACHE_KEY);
     if (!raw) return null;
     const parsed = JSON.parse(raw) as CatalogData;
-    return Array.isArray(parsed.products) && Array.isArray(parsed.categories) ? { ...parsed, media: parsed.media ?? {} } : null;
+    return Array.isArray(parsed.products) && Array.isArray(parsed.categories)
+      ? { ...parsed, media: parsed.media ?? {}, copy: parsed.copy ?? {} }
+      : null;
   } catch {
     return null;
   }
@@ -111,7 +126,9 @@ function readCache(): CatalogData | null {
 export function CatalogProvider({ children }: { children: ReactNode }) {
   const [state, setState] = useState<{ data: CatalogData; status: Status }>(() => {
     const cached = typeof window !== "undefined" ? readCache() : null;
-    return cached ? { data: cached, status: "cached" } : { data: { categories: fallbackCategories, products: fallbackProducts, media: {} }, status: "fallback" };
+    return cached
+      ? { data: cached, status: "cached" }
+      : { data: { categories: fallbackCategories, products: fallbackProducts, media: {}, copy: {} }, status: "fallback" };
   });
 
   const refresh = useCallback(async () => {
@@ -133,7 +150,7 @@ export function CatalogProvider({ children }: { children: ReactNode }) {
   }, [refresh]);
 
   const value = useMemo<CatalogValue>(() => {
-    const { categories, products, media } = state.data;
+    const { categories, products, media, copy } = state.data;
     const bySlug = new Map(products.map((product) => [product.slug, product]));
     return {
       ...state.data,
@@ -145,6 +162,7 @@ export function CatalogProvider({ children }: { children: ReactNode }) {
         return categories.find((category) => category.slug === slug) ?? categories.find((category) => category.slug === legacyCategorySlugs[slug]);
       },
       getMedia: (key) => media[key],
+      getCopy: (key, fallback) => (copy[key]?.trim() || fallback || ""),
       refresh,
     };
   }, [state, refresh]);
@@ -156,4 +174,10 @@ export function useCatalog() {
   const context = useContext(CatalogContext);
   if (!context) throw new Error("useCatalog must be used within CatalogProvider");
   return context;
+}
+
+/** Convenience hook to get dynamic text from Supabase with a fallback to code */
+export function useCopy(key: string, fallback?: string): string {
+  const { getCopy } = useCatalog();
+  return getCopy(key, fallback);
 }

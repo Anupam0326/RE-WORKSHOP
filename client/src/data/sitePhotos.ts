@@ -1,6 +1,6 @@
 /**
  * The client's own photos of the store, café and farm (Reworkshop Image Bank on Drive, received 22 Oct 2026) and two
- * founder portraits (sent by Anupam 22 Oct 2026: Mrs. Anshumala Dhagat and Mr. Samay Srivastava) and the café's dish
+ * founder portraits (sent by Anupam 22 Oct 2026: Mrs. Anshumala Dhagat and Mr. Samay Shrivastava) and the café's dish
  * photos (the "NEW CAFE" folder, 22 Oct 2026), bundled
  * in client/public/site/ as <name>-1600.webp and <name>-800.webp (cropped, watermark trimmed; real widths below because
  * some originals are smaller than 1600 px). They are the defaults of the site photo slots (data/media.ts); the store

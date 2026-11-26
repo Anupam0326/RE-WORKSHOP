@@ -22,16 +22,22 @@ import { sitePhoto, type SitePhotoName } from "@/data/sitePhotos";
 import { useHashScroll, useReveal } from "@/hooks/useReveal";
 import { usePageMeta } from "@/hooks/usePageMeta";
 import { pageMeta } from "@/lib/seo";
+import { useCopy } from "@/contexts/CatalogContext";
 
 const [beliefLead, beliefMain] = intro.belief.split(": ");
 
-/** "How it began": Dr. Swati's story (data/brand.ts → origin), always with its safety note and the way to her free consultation. */
+/** "How it began": Dr. Swati's story (data/brand.ts → origin or Supabase site_copy), always with its safety note and the way to her free consultation. */
 function Origin() {
-  if (!origin) {
+  const heading = useCopy("origin-heading", origin?.heading ?? "How Re Workshop began");
+  const lead = useCopy("origin-paragraph-lead", origin?.paragraphs[0] ?? "");
+  const second = useCopy("origin-paragraph-purpose", origin?.paragraphs[1] ?? "");
+  const restParagraphs = origin && origin.paragraphs.length > 2 ? origin.paragraphs.slice(2) : [];
+
+  if (!lead && !origin) {
     return (
       <section className="section chapter" aria-labelledby="origin-title">
         <div className="wrap chapter__inner">
-          <h2 id="origin-title">How Re Workshop began</h2>
+          <h2 id="origin-title">{heading}</h2>
           <div className="chapter__slot">
             <ReMark className="chapter__mark" />
             <p>Coming soon: the story of how Re Workshop began, in the founders’ own words.</p>
@@ -40,14 +46,15 @@ function Origin() {
       </section>
     );
   }
-  const [first, ...rest] = origin.paragraphs;
+
   return (
     <section className="section chapter" aria-labelledby="origin-title">
       <div className="wrap chapter__inner">
-        <h2 id="origin-title">{origin.heading}</h2>
+        <h2 id="origin-title">{heading}</h2>
         <div className="chapter__text" data-reveal>
-          <p className="chapter__lead">{first}</p>
-          {rest.map((paragraph) => (
+          <p className="chapter__lead">{lead}</p>
+          {second && <p>{second}</p>}
+          {restParagraphs.map((paragraph) => (
             <p key={paragraph.slice(0, 32)}>{paragraph}</p>
           ))}
           <SectionLink id="consult" className="founder__consult chapter__consult">

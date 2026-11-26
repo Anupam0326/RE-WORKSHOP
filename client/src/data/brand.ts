@@ -414,7 +414,7 @@ export const founders = {
     {
       initials: "SS",
       photoSlot: "founder-samay",
-      name: "Mr. Samay Srivastava",
+      name: "Mr. Samay Shrivastava",
       role: "Founder Director",
       credentials: [["Master of Computer Management (BU)"], ["IT Specialist", "Amrit Krishi farmer"]],
       lead: "Mr. Samay applies an architect’s precision to nature.",

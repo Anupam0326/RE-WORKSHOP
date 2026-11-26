@@ -90,7 +90,7 @@ export function faqItems(categories: FaqCategory[], products: FaqProduct[]): Faq
       id: "founders",
       question: "Who runs Re Workshop?",
       answer:
-        "Re Workshop is run by three founder directors: Dr. (Mrs.) Swati Chhajed, Mrs. Anshumala Dhagat and Mr. Samay Srivastava. It is operated under Resoilfy Agro Farms Pvt. Ltd.",
+        "Re Workshop is run by three founder directors: Dr. (Mrs.) Swati Chhajed, Mrs. Anshumala Dhagat and Mr. Samay Shrivastava. It is operated under Resoilfy Agro Farms Pvt. Ltd.",
       link: { href: "/our-story#founders", label: "Meet the founders" },
     },
     {

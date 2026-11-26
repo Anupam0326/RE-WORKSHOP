@@ -23,7 +23,7 @@ import { SiteImage } from "@/components/SiteImage";
 import { experience, groceryStore, journey, loop } from "@/data/brand";
 import { pickSix, studioPhoto, studioPhotoCount, type Product } from "@/data/catalog";
 import { requestTrack, trackOptions } from "@/data/grainTrack";
-import { useCatalog } from "@/contexts/CatalogContext";
+import { useCatalog, useCopy } from "@/contexts/CatalogContext";
 
 /** The pack-front studio shot is each product's second photo; products without one show their first photo. */
 const PACK = 2;
@@ -47,11 +47,20 @@ function Pack({ product, index }: { product: Product; index: number }) {
 /** What a visitor can see, eat and take home at the café; `withCode` adds the food promise where the code itself is not on the page. */
 export function CafePointers({ withCode = false, dark = false }: { withCode?: boolean; dark?: boolean }) {
   const { pointers } = experience;
+  const watchTitle = useCopy("kitchen-pointer-watch-title", pointers.watch.title);
+  const watchBody = useCopy("kitchen-pointer-watch-body", pointers.watch.body);
+  const menuTitle = useCopy("kitchen-pointer-menu-title", pointers.menu.title);
+  const menuBody = useCopy("kitchen-pointer-menu-body", pointers.menu.body);
+  const codeTitle = useCopy("kitchen-pointer-code-title", pointers.code.title);
+  const codeBody = useCopy("kitchen-pointer-code-body", pointers.code.body);
+  const homeTitle = useCopy("kitchen-pointer-home-title", pointers.home.title);
+  const homeBody = useCopy("kitchen-pointer-home-body", pointers.home.body);
+
   const items = [
-    { icon: Eye, title: pointers.watch.title, body: pointers.watch.body },
-    { icon: UtensilsCrossed, title: pointers.menu.title, body: pointers.menu.body },
-    ...(withCode ? [{ icon: Ban, title: pointers.code.title, body: pointers.code.body }] : []),
-    { icon: Wheat, title: pointers.home.title, body: pointers.home.body },
+    { icon: Eye, title: watchTitle, body: watchBody },
+    { icon: UtensilsCrossed, title: menuTitle, body: menuBody },
+    ...(withCode ? [{ icon: Ban, title: codeTitle, body: codeBody }] : []),
+    { icon: Wheat, title: homeTitle, body: homeBody },
   ];
   return (
     <ul className={dark ? "pointers pointers--dark" : "pointers"}>
@@ -75,7 +84,8 @@ export function CafeAndStore() {
   const packs = pickSix(featured.filter(hasPack), products.filter(hasPack));
   // The everyday shelves (the ones with several products each); one-off items stay in the shop.
   const shelves = categories.filter((category) => products.filter((product) => product.categorySlug === category.slug).length >= 3);
-  const [big, rest] = experience.headingParts;
+  const big = useCopy("kitchen-heading-big", experience.headingParts[0]);
+  const rest = useCopy("kitchen-heading-rest", experience.headingParts[1]);
   return (
     <section className="section ways" aria-label="The café and the store">
       <div className="wrap ways__grid">

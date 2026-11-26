@@ -165,6 +165,32 @@ export async function removeSiteMedia(media: AdminMedia) {
   await deleteImages(media.storage_paths).catch(() => undefined);
 }
 
+/* ---------------- Site copy (editable text) ---------------- */
+
+export type AdminCopy = {
+  key: string;
+  value: string;
+  section: string;
+  label: string;
+  updated_at: string;
+};
+
+export function listSiteCopy() {
+  return rest<AdminCopy[]>("site_copy?select=key,value,section,label,updated_at&order=section.asc,key.asc");
+}
+
+export async function saveSiteCopy(key: string, value: string, meta: { section: string; label: string }) {
+  await rest("site_copy?on_conflict=key", {
+    method: "POST",
+    body: { key, value, section: meta.section, label: meta.label },
+    headers: { Prefer: "resolution=merge-duplicates,return=representation" },
+  });
+}
+
+export async function removeSiteCopy(key: string) {
+  await rest(`site_copy?key=eq.${encodeURIComponent(key)}`, { method: "DELETE" });
+}
+
 export const reorderProducts = (ids: string[]) => rpc("reorder_products", { p_ids: ids });
 export const reorderImages = (ids: string[]) => rpc("reorder_product_images", { p_ids: ids });
 export const reorderCategories = (ids: string[]) => rpc("reorder_categories", { p_ids: ids });
